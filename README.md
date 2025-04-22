@@ -2,10 +2,11 @@
 ## 约定
 
 1. `pnpm build`之前需要更改`vite.config.ts`
-  1. 设置`base=https://ipa-plugin.localhost/[pluginName]`
-  2. 设置`build.outDir=./[pluginName]`,
-1. `public/favicon.ico`视为插件的图标
-1. `public/meta.json`中是插件的摘要信息
+1. 设置`base=ipa-plugin://localhost/[pluginName]`
+2. 设置`build.outDir=./[pluginName]`,
+3. `public/favicon.ico`视为插件的图标
+4. `public/meta.json`中是插件的摘要信息
+
 ```json
 {
   "name": "",// 插件名，必填
