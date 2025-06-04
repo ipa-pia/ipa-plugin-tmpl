@@ -1,8 +1,8 @@
-import { createRouter, createWebHashHistory, type RouteRecordRaw } from 'vue-router'
+import { createRouter, createWebHashHistory, type RouteRecordRaw } from "vue-router"
 
 /**
  * TODO:分离至vite-utils
- * @returns 
+ * @returns
  */
 async function autoCreateVueRoutes(): Promise<RouteRecordRaw[]> {
   const files = await import.meta.glob("../views/**/index.vue", {
@@ -14,7 +14,7 @@ async function autoCreateVueRoutes(): Promise<RouteRecordRaw[]> {
     routes.push({
       path: relpath.toLowerCase() == "/index" ? "/" : relpath.toLowerCase(),
       name: relpath.replace("/", ""),
-      component: files[k],
+      component: files[k]
     })
   }
   console.log(routes)

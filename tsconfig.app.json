@@ -1,12 +1,14 @@
 {
-  "extends": "@vue/tsconfig/tsconfig.web.json",
-  "include": ["env.d.ts", "src/**/*", "src/**/*.vue","components.d.ts","auto-imports.d.ts"],
+  "include": ["env.d.ts", "src/**/*", "components.d.ts", "auto-imports.d.ts", "expose.ts"],
   "exclude": ["src/**/__tests__/*"],
   "compilerOptions": {
     "strict": true,
     "target": "ESNext",
+    "module": "ESNext",
+    "skipLibCheck": true,
     "composite": true,
     "baseUrl": ".",
+    "moduleResolution": "bundler",
     "paths": {
       "@/*": ["./src/*"]
     }

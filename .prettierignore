@@ -1,0 +1,16 @@
+src-tauri
+node_modules
+public
+dist
+lib
+target
+build
+coverage
+
+.vscode
+.idea
+.DS_Store
+
+.eslintrc-auto-import.js
+auto-imports.d.ts
+component.d.ts
