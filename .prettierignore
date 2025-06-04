@@ -14,3 +14,7 @@ coverage
 .eslintrc-auto-import.js
 auto-imports.d.ts
 component.d.ts
+
+pnpm-lock.yaml
+package-lock.json
+yarn.lock
