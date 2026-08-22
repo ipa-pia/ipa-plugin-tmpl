@@ -1,6 +1,6 @@
 {
   "name": "demo",
-  "description": "基于此模版可快速开发插件",
+  "description": "基于此模版可快速开发插件，演示 intent 处理、方法暴露、搜索联动",
   "version": "1.0.0",
   "author": "xdewx",
   "tags": ["测试"],
@@ -11,7 +11,13 @@
       { "label": "xxx", "value": "xxx" },
       { "label": "yyy", "value": "yyy" }
     ],
-    "placeholder": ""
+    "placeholder": "输入内容即时搜索"
   },
-  "actions": []
+  "intent_filters": [
+    { "action": "edit", "type": "text/plain" },
+    { "action": "transform", "type": "text/plain" }
+  ],
+  "actions": [
+    { "icon": "", "name": "反转", "id": "reverse", "method": "reverseData" }
+  ]
 }

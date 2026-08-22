@@ -16,12 +16,7 @@ const pluginName = "demo"
 export default defineConfig({
   base: `ipa-plugin://localhost/${pluginName}`,
   build: {
-    outDir: `./dist/${pluginName}`,
-    lib: {
-      entry: fileURLToPath(new URL("./expose.ts", import.meta.url)),
-      fileName: (fmt) => `expose-${fmt}.js`,
-      formats: ["es"]
-    }
+    outDir: `./dist/${pluginName}`
   },
   plugins: [
     tailwindcss(),

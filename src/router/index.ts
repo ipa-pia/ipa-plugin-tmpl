@@ -23,7 +23,7 @@ async function autoCreateVueRoutes(): Promise<RouteRecordRaw[]> {
 
 const router = createRouter({
   history: createWebHashHistory(import.meta.env.BASE_URL),
-  routes: await autoCreateVueRoutes()
+  routes: [{ path: "/", redirect: "/home" }, ...(await autoCreateVueRoutes())]
 })
 
 export default router
