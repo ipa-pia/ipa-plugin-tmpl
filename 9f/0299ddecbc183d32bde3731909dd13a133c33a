@@ -1,0 +1,21 @@
+src/router/index.ts
+  s_685a9bebcd47e6::t_a9913806efcd32 26-29
+README.md
+  s_685a9bebcd47e6::t_1952779701b1bd 24-30,32-33
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.23",
+  "base_commit_sha": "9f0299ddecbc183d32bde3731909dd13a133c33a",
+  "prompts": {},
+  "sessions": {
+    "s_685a9bebcd47e6": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_feac1558effetoMwgZV9czndyU",
+        "model": "mimo-v2.5-pro"
+      },
+      "human_author": "xdewx <present150608@sina.com>"
+    }
+  }
+}
