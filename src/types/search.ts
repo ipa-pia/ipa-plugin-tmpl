@@ -6,7 +6,7 @@ export type PluginAction = {
   id: string
   icon: string
   name: string
-  /** 宿主点击 action 时调用的 JSON-RPC 方法名（由插件 createPluginServer 注册） */
+  /** 宿主点击 action 时调用的 JSON-RPC 方法名（由插件 createPluginClient 注册） */
   method?: string
 }
 

@@ -1,4 +1,5 @@
 packages:
+  - "../../ipa/packages/plugin-sdk"
   - "../../@ipa-schema/packages/*"
 
 allowBuilds:

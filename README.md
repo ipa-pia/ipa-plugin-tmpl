@@ -4,7 +4,7 @@
 
 ## 工作原理
 
-IPA 是宿主，本模板是通过 `ipa-plugin://localhost/<pluginName>/index.html` 加载的 iframe 插件。共享 SDK 来自 `@ipa-schema/intent`，底层复用 `vscode-jsonrpc`；模板不实现消息协议。
+IPA 是宿主，本模板是通过 `ipa-plugin://localhost/<pluginName>/index.html` 加载的 iframe 插件。插件 SDK 来自 IPA 仓库的 `@ipa/plugin-sdk`；通用 Intent 与 JSON-RPC 能力继续由 `@ipa-schema/intent` 提供，底层复用 `vscode-jsonrpc`。模板不实现消息协议。
 
 - `createPluginClient({ pluginId, methods })` 暴露插件方法；宿主可以调用 `ping`、`reverseData` 并等待返回值。
 - `peer.ready` 完成后，插件通过 `peer.call("search.setKeyword", { keyword })`、`peer.call("window.detach", {})` 调用限定宿主能力并取得结果。
@@ -12,6 +12,8 @@ IPA 是宿主，本模板是通过 `ipa-plugin://localhost/<pluginName>/index.ht
 - `peer.dispose()` 结束连接与待处理请求。模板在 `pagehide`、重新初始化和 HMR 时清理。
 
 连接按插件文档与宿主实例隔离，完成握手后才能调用。默认仅接受 IPA 的生产/开发宿主 origin。独立浏览器预览不连接宿主，宿主按钮禁用；无头运行仍暴露插件方法，但宿主不授予搜索框和窗口能力。分离窗口由新的宿主实例建立独立连接。
+
+当前 SDK 是 IPA 仓库下的私有 workspace 包。开发时需让 `pnpm-workspace.yaml` 中的相邻 IPA、ipa-schema 路径可用；标准 `pnpm build` 会先构建 SDK。修改基础库后，请先构建对应的基础包。
 
 ## 开发规范
 
@@ -49,7 +51,7 @@ IPA 是宿主，本模板是通过 `ipa-plugin://localhost/<pluginName>/index.ht
 7. 插件入口示例（完整生命周期和错误处理见 `src/plugin.ts`）：
 
 ```ts
-import { createPluginClient } from "@ipa-schema/intent"
+import { createPluginClient } from "@ipa/plugin-sdk"
 
 const peer = createPluginClient({
   pluginId: "demo",

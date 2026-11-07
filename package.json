@@ -8,7 +8,7 @@
   },
   "scripts": {
     "dev": "vite",
-    "build": "run-p type-check build-only",
+    "build": "pnpm --filter @ipa/plugin-sdk run build && run-p type-check build-only",
     "preview": "vite preview",
     "test:unit": "vitest",
     "test:e2e": "playwright test",
@@ -21,6 +21,7 @@
   },
   "dependencies": {
     "@ipa-schema/intent": "workspace:*",
+    "@ipa/plugin-sdk": "workspace:*",
     "@tailwindcss/vite": "^4.1.8",
     "@tauri-apps/api": "^2.5.0",
     "@vueuse/components": "^13.3.0",

@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
-import { createPluginClient } from "@ipa-schema/intent"
+import { createPluginClient } from "@ipa/plugin-sdk"
 import { detachPluginWindow, initPlugin, pluginState, setHostKeyword } from "../plugin"
 
-vi.mock("@ipa-schema/intent", () => ({ createPluginClient: vi.fn() }))
+vi.mock("@ipa/plugin-sdk", () => ({ createPluginClient: vi.fn() }))
 const sdk = vi.mocked(createPluginClient)
 const parentDescriptor = Object.getOwnPropertyDescriptor(window, "parent")!
 let stop: (() => void) | undefined

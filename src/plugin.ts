@@ -1,5 +1,6 @@
 import { ref } from "vue"
-import { createPluginClient, type Intent, type PluginPeer } from "@ipa-schema/intent"
+import { createPluginClient, type PluginPeer } from "@ipa/plugin-sdk"
+import type { Intent } from "@ipa-schema/intent"
 
 /** 与 vite.config.ts 的 pluginName 一致。 */
 const PLUGIN_ID = "demo"
