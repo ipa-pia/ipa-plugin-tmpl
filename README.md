@@ -4,11 +4,14 @@
 
 ## 工作原理
 
-- 插件是完整的 Vue 应用，构建后由宿主经自定义协议 `ipa-plugin://localhost/<pluginName>/index.html` 在 iframe 中加载。
-- 插件通过 `@ipa-schema/intent` 与宿主通信：
-  - **暴露方法**：`createPluginServer({ methods })`，宿主经 postMessage JSON-RPC 调用。
-  - **接收 Intent**：`listenIntent(pluginId, handler)`，宿主投递 intent 时回调。
-  - **搜索联动**：监听 `window` 的 `message` 事件（`event: "search"`）。
+IPA 是宿主，本模板是通过 `ipa-plugin://localhost/<pluginName>/index.html` 加载的 iframe 插件。共享 SDK 来自 `@ipa-schema/intent`，底层复用 `vscode-jsonrpc`；模板不实现消息协议。
+
+- `createPluginClient({ pluginId, methods })` 暴露插件方法；宿主可以调用 `ping`、`reverseData` 并等待返回值。
+- `peer.ready` 完成后，插件通过 `peer.call("search.setKeyword", { keyword })`、`peer.call("window.detach", {})` 调用限定宿主能力并取得结果。
+- `peer.on("search", handler)`、`peer.on("intent", handler)` 接收宿主通知，返回取消订阅函数。
+- `peer.dispose()` 结束连接与待处理请求。模板在 `pagehide`、重新初始化和 HMR 时清理。
+
+连接按插件文档与宿主实例隔离，完成握手后才能调用。默认仅接受 IPA 的生产/开发宿主 origin。独立浏览器预览不连接宿主，宿主按钮禁用；无头运行仍暴露插件方法，但宿主不授予搜索框和窗口能力。分离窗口由新的宿主实例建立独立连接。
 
 ## 开发规范
 
@@ -43,37 +46,24 @@
 }
 ```
 
-7. 插件代码（`src/plugin.ts`）示例：
+7. 插件入口示例（完整生命周期和错误处理见 `src/plugin.ts`）：
 
 ```ts
-import { createPluginServer, listenIntent } from "@ipa-schema/intent"
+import { createPluginClient } from "@ipa-schema/intent"
 
-const PLUGIN_ID = "demo"
-
-export function initPlugin() {
-  // 暴露方法给宿主调用
-  createPluginServer({
-    methods: {
-      reverseData: (params) => ({ reversed: /* ... */ })
-    }
-  }).start()
-
-  // 接收 intent
-  listenIntent(PLUGIN_ID, (intent) => {
-    /* 处理 intent */
-  })
-
-  // 搜索联动：宿主搜索框实时输入
-  window.addEventListener("message", (e) => {
-    const msg = JSON.parse(e.data)
-    if (msg?.event === "search") {
-      const keyword = msg.payload?.keyword
-    }
-  })
-}
+const peer = createPluginClient({
+  pluginId: "demo",
+  methods: { ping: () => ({ pong: true }) }
+})
+const stopSearch = peer.on("search", ({ keyword }) => {
+  // 更新插件自己的搜索结果
+})
+await peer.ready
+await peer.call("search.setKeyword", { keyword: "来自插件" })
+// 卸载时：stopSearch(); peer.dispose()
 ```
 
-> 宿主 → 插件的 postMessage 消息统一为 `{ event, payload }` 格式。
+无需引用 Tauri，也不要向宿主传入任意 Rust 命令、插件 ID 或目标窗口来扩大调用范围。未来宿主能力通过有类型、经过参数校验的方法逐项增加。
 
 ## 发布插件
 

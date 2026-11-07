@@ -1,5 +1,8 @@
 <script setup lang="ts">
-import { pluginMethods, pluginState } from "@/plugin"
+import { ref } from "vue"
+import { detachPluginWindow, pluginMethods, pluginState, setHostKeyword } from "@/plugin"
+
+const hostKeyword = ref("来自插件的搜索")
 
 const onReverse = () => {
   const result = pluginMethods.reverseData({ text: pluginState.value.keyword })
@@ -11,9 +14,42 @@ const onReverse = () => {
   <main class="mx-auto w-4/5 py-4">
     <n-card title="IPA 插件 demo" class="mb-3">
       <p class="mb-2">这是一个外部插件模板，跑在 <code>ipa-plugin://</code> iframe 中。</p>
-      <p class="text-sm text-gray-500">
-        它通过 <code>@ipa-schema/intent</code> 暴露方法、接收 intent，并联动宿主搜索框。
+      <p class="text-sm text-gray-500">通过共享 SDK 暴露方法、接收 Intent，并调用宿主能力。</p>
+    </n-card>
+
+    <n-card title="调用 IPA 宿主" class="mb-3">
+      <p role="status" class="mb-3">
+        {{
+          pluginState.connection === "connected"
+            ? "已连接 IPA"
+            : pluginState.connection === "standalone"
+              ? "独立预览：请在 IPA 中验证宿主调用"
+              : pluginState.connection === "connecting"
+                ? "正在连接 IPA…"
+                : "连接已关闭或失败"
+        }}
       </p>
+      <div class="flex flex-col gap-3">
+        <n-input v-model:value="hostKeyword" placeholder="要写入宿主搜索框的内容" />
+        <div class="flex flex-wrap gap-2">
+          <n-button
+            :disabled="pluginState.connection !== 'connected'"
+            @click="setHostKeyword(hostKeyword)"
+          >
+            更新宿主搜索框
+          </n-button>
+          <n-button
+            :disabled="pluginState.connection !== 'connected'"
+            @click="detachPluginWindow()"
+          >
+            分离插件窗口
+          </n-button>
+        </div>
+        <p v-if="pluginState.error" role="alert">{{ pluginState.error }}</p>
+        <output v-if="pluginState.hostResult" class="break-words">{{
+          pluginState.hostResult
+        }}</output>
+      </div>
     </n-card>
 
     <n-card title="搜索联动" class="mb-3">

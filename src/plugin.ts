@@ -1,50 +1,102 @@
-import { createPluginServer, listenIntent } from "@ipa-schema/intent"
-import type { Intent } from "@ipa-schema/intent"
+import { ref } from "vue"
+import { createPluginClient, type Intent, type PluginPeer } from "@ipa-schema/intent"
 
-/** 与 vite.config.ts 的 pluginName 一致 */
+/** 与 vite.config.ts 的 pluginName 一致。 */
 const PLUGIN_ID = "demo"
 
-/** 插件运行时状态（demo UI 展示用） */
 export const pluginState = ref({
   keyword: "",
   lastIntent: undefined as Intent | undefined,
-  methodResult: ""
+  methodResult: "",
+  connection: "standalone" as "standalone" | "connecting" | "connected" | "error" | "closed",
+  hostResult: "",
+  error: ""
 })
 
-/**
- * 插件暴露给宿主的方法（JSON-RPC）。
- * 宿主通过 intentDispatcher.invoke(pluginId, method, params) 调用。
- */
 export const pluginMethods = {
   ping: () => ({ pong: true, time: Date.now() }),
   reverseData: (params?: Record<string, unknown>) => {
-    const text = (params?.text as string) || pluginState.value.keyword || ""
+    if (params?.text !== undefined && typeof params.text !== "string")
+      throw new Error("text 必须为字符串")
+    const text = typeof params?.text === "string" ? params.text : pluginState.value.keyword
     return { reversed: [...text].reverse().join("") }
   }
 }
 
-/**
- * 初始化插件：
- * 1. createPluginServer 注册 JSON-RPC 方法
- * 2. listenIntent 接收宿主投递的 intent
- * 3. 监听宿主搜索框实时输入（event: "search"）
- */
-export function initPlugin() {
-  const server = createPluginServer({ methods: pluginMethods })
-  server.start()
+let peer: PluginPeer | undefined
+let stopPlugin: (() => void) | undefined
 
-  listenIntent(PLUGIN_ID, (intent) => {
-    pluginState.value.lastIntent = intent
+/** Both visible and headless plugins expose the same methods. A standalone
+ * browser preview keeps local UI usable without pretending to have a host. */
+export function initPlugin(): () => void {
+  stopPlugin?.()
+  if (window.parent === window) {
+    pluginState.value.connection = "standalone"
+    return () => {}
+  }
+  const connection = createPluginClient({ pluginId: PLUGIN_ID, methods: pluginMethods })
+  peer = connection
+  pluginState.value.connection = "connecting"
+  pluginState.value.error = ""
+  const stopSearch = connection.on("search", (params) => {
+    if (typeof params.keyword === "string") pluginState.value.keyword = params.keyword
   })
-
-  window.addEventListener("message", (e) => {
-    try {
-      const msg = JSON.parse(e.data)
-      if (msg?.event === "search" && typeof msg?.payload?.keyword === "string") {
-        pluginState.value.keyword = msg.payload.keyword
-      }
-    } catch {
-      // ignore non-JSON messages
+  const stopIntent = connection.on("intent", (params) => {
+    if (typeof params.action !== "string") return
+    pluginState.value.lastIntent = {
+      action: params.action,
+      ...(typeof params.type === "string" ? { type: params.type } : {}),
+      ...(typeof params.uri === "string" ? { uri: params.uri } : {}),
+      ...(params.extras && typeof params.extras === "object" && !Array.isArray(params.extras)
+        ? { extras: params.extras as Record<string, unknown> }
+        : {})
     }
   })
+  let active = true
+  void connection.ready
+    .then(() => {
+      if (active) pluginState.value.connection = "connected"
+    })
+    .catch(() => {
+      if (active) {
+        pluginState.value.connection = "error"
+        pluginState.value.error = "无法连接 IPA 宿主，请重新打开插件。"
+      }
+    })
+  const stop = () => {
+    if (!active) return
+    active = false
+    stopSearch()
+    stopIntent()
+    connection.dispose()
+    window.removeEventListener("pagehide", stop)
+    if (peer === connection) {
+      peer = undefined
+      pluginState.value.connection = "closed"
+    }
+    if (stopPlugin === stop) stopPlugin = undefined
+  }
+  stopPlugin = stop
+  window.addEventListener("pagehide", stop)
+  return stop
 }
+
+async function callHost(method: string, params: Record<string, unknown>) {
+  const current = peer
+  if (!current || pluginState.value.connection !== "connected") {
+    pluginState.value.error = "请在 IPA 中打开插件并等待连接完成。"
+    return
+  }
+  pluginState.value.error = ""
+  try {
+    const result = await current.call(method, params)
+    if (peer === current) pluginState.value.hostResult = JSON.stringify(result)
+    return result
+  } catch (error) {
+    if (peer === current)
+      pluginState.value.error = error instanceof Error ? error.message : "宿主调用失败"
+  }
+}
+
+export const setHostKeyword = (keyword: string) => callHost("search.setKeyword", { keyword })
+export const detachPluginWindow = () => callHost("window.detach", {})
