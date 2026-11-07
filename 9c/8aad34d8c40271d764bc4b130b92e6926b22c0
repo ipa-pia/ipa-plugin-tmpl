@@ -1,0 +1,39 @@
+README.md
+  s_cc3af5187809eb::t_0692141473ec2e 7,16-17,54
+package.json
+  s_cc3af5187809eb::t_ff2b72f6794815 11,24
+pnpm-lock.yaml
+  s_3912acce517247::t_b9d801ae12e281 14-16,156-158,352-357,515-520,524-529,594-729,5332-5338,5340-6072,6074-6081,6083-6095,6097-6115,6117-6123,6125-6132,6134-6152,6154-6160,6162-6178,6180-6230,6232-6234,6236-7171,11976-14085
+pnpm-workspace.yaml
+  s_cc3af5187809eb::t_40316e9b7de2a5 2
+src/__tests__/plugin.test.ts
+  s_cc3af5187809eb::t_485adc3f5fec06 2,5
+src/plugin.ts
+  s_cc3af5187809eb::t_e3fe3fcba14d64 2-3
+src/types/search.ts
+  s_cc3af5187809eb::t_d6fab3edceeddb 9
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "9c8aad34d8c40271d764bc4b130b92e6926b22c0",
+  "prompts": {},
+  "sessions": {
+    "s_3912acce517247": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a194fb-b9e1-77b3-a5e8-cd84464f6b77",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "xdewx <present150608@sina.com>"
+    },
+    "s_cc3af5187809eb": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "01a194fb-b9e1-77b3-a5e8-cd84464f6b77",
+        "model": "unknown"
+      },
+      "human_author": "xdewx <present150608@sina.com>"
+    }
+  }
+}
