@@ -21,14 +21,28 @@ export const pluginDefinition = {
   }
 }
 
+// Keep builds compatible with SDK versions before PluginManifest. The SDK
+// example checks the generated result against the public declaration.
+type ManifestSource = {
+  id: string
+  meta: Omit<typeof pluginDefinition.meta, "actions"> & {
+    actions?: {
+      id: string
+      name: string
+      icon: string
+      method?: (typeof methodNames)[keyof typeof methodNames]
+    }[]
+  }
+}
+
 /** IPA renders action.icon in its own document, so package paths need a plugin URL. */
-export function createPluginManifest(definition = pluginDefinition) {
+export function createPluginManifest({ id, meta }: ManifestSource = pluginDefinition) {
   return {
-    ...definition.meta,
-    id: definition.id,
-    actions: definition.meta.actions.map((action) => ({
+    ...meta,
+    id,
+    actions: (meta.actions ?? []).map((action) => ({
       ...action,
-      icon: action.icon ? `ipa-plugin://localhost/${definition.id}/${action.icon}` : ""
+      icon: action.icon ? `ipa-plugin://localhost/${id}/${action.icon}` : ""
     }))
   }
 }

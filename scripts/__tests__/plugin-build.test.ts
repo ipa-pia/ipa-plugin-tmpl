@@ -26,12 +26,30 @@ const roots: string[] = []
 afterEach(() => roots.splice(0).forEach((path) => rmSync(path, { recursive: true, force: true })))
 
 describe("plugin declaration validation", () => {
+  it.each([{ actions: undefined }, { actions: [] }])(
+    "generates an empty toolbar for $actions",
+    ({ actions }) => {
+      const value = {
+        ...pluginDefinition,
+        meta: { ...pluginDefinition.meta, actions }
+      }
+      validatePluginDefinition(
+        value,
+        {
+          name: `@ipa-plugin/${value.id}`,
+          version: value.meta.version
+        },
+        Object.values(value.methodNames)
+      )
+      expect(createPluginManifest(value).actions).toEqual([])
+    }
+  )
   it("resolves package action icons to the plugin protocol for the host UI", () => {
     const value = {
       ...pluginDefinition,
       meta: {
         ...pluginDefinition.meta,
-        actions: [{ ...pluginDefinition.meta.actions[0], icon: "icons/reverse.svg" }]
+        actions: [{ id: "reverse", name: "反转", icon: "icons/reverse.svg" }]
       }
     }
     expect(createPluginManifest(value)).toMatchObject({

@@ -24,6 +24,7 @@ frontend/
 `src/plugin-methods.ts` 按声明的方法名实现插件 RPC，并用 SDK 的 `RpcHandler` 类型约束。`src/plugin.ts` 负责连接、通知及生命周期，UI 在 `src/views/home/index.vue`。替换示例时同步配置、方法实现、页面和 `public/favicon.ico`。
 
 - 构建校验必填字段、插件 ID/包名/版本、声明与实际方法表、动作方法、重复动作 ID/方法名/Intent filters，以及资源路径。
+- 不需要工具栏按钮时，省略 `actions` 或写成 `actions: []` 均可。生成的清单包含空动作列表，插件仍可暴露 RPC 方法。
 - ID 可以包含现有兼容的点、下划线及连字符，禁止路径分隔符、URL 参数及编码穿越，并拒绝短横开头，避免压缩工具参数歧义。动作图标在配置中使用包内相对路径，`createPluginManifest()` 生成宿主可加载的插件协议 URL；空字符串表示不指定图标，打包时检查目标文件确实存在。
 - **RPC-only 合法**：删除 `intent_filters` 或设为空数组即可。动作若提供 `method`，必须是实际暴露的非空方法名；省略时兼容 IPA 按按钮 ID 投递传统事件的行为，显式空字符串或非字符串仍拒绝。没有 filters 不代表插件获得定向 Intent 能力。安装/启用和路由资格由 IPA 宿主判断。
 - 页面标题和卡片读取 `meta.name`，资源前缀、输出目录、ZIP 文件名与清单 ID 读取 `id`。例如 ID 为 `demo` 时，资源在 IPA 中解析为 `ipa-plugin://localhost/demo/...`。
