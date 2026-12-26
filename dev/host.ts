@@ -1,13 +1,22 @@
 import { createPluginHost } from "@ipa/plugin-sdk"
-import { ErrorCodes, ResponseError } from "@ipa-schema/intent"
-import { pluginDefinition } from "../plugin.config"
+import { ErrorCodes, ResponseError, resolve, type IntentFilter } from "@ipa-schema/intent"
+import { createPluginManifest } from "../plugin.config"
+
+const textIntent = { action: "transform", type: "text/plain" }
 
 /** In-memory development adapter. No Tauri, global shortcuts or persistent data. */
-export function createMockHost(iframe: HTMLIFrameElement, win: Window, origin: string) {
+export function createMockHost(
+  iframe: HTMLIFrameElement,
+  win: Window,
+  origin: string,
+  manifest: { id: string; name: string; intent_filters?: IntentFilter[] } = createPluginManifest()
+) {
+  const { id, name, intent_filters: filters = [] } = manifest
+  const canSendIntent = resolve(textIntent, [{ id, label: name, filters }]).length > 0
   const state = { keyword: "", connection: "connecting", error: "" }
   let active = true
   const peer = createPluginHost({
-    pluginId: pluginDefinition.id,
+    pluginId: id,
     iframe,
     window: win,
     origin,
@@ -50,13 +59,14 @@ export function createMockHost(iframe: HTMLIFrameElement, win: Window, origin: s
   return {
     peer,
     state,
+    canSendIntent,
     dispose,
     search(keyword: string) {
       state.keyword = keyword
       peer.notify("search", { keyword })
     },
     intent(text: string) {
-      peer.notify("intent", { action: "transform", type: "text/plain", extras: { text } })
+      if (canSendIntent) peer.notify("intent", { ...textIntent, extras: { text } })
     }
   }
 }

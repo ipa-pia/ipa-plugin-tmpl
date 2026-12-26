@@ -1,6 +1,7 @@
 import { pluginDefinition } from "../../plugin.config"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { createPluginClient, createPluginHost } from "@ipa/plugin-sdk"
+import type { IntentFilter } from "@ipa-schema/intent"
 import { initPlugin, pluginState, setHostKeyword } from "../plugin"
 import { createMockHost } from "../../dev/host"
 import { testWindows } from "./windows"
@@ -14,12 +15,13 @@ afterEach(() => {
   vi.useRealTimers()
 })
 
-function setup() {
+function setup(filters?: IntentFilter[]) {
   const windows = testWindows()
   const host = createMockHost(
     windows.frame.iframe,
     windows.hostWindow.window,
-    windows.clientWindow.origin
+    windows.clientWindow.origin,
+    { id: pluginDefinition.id, name: pluginDefinition.meta.name, intent_filters: filters }
   )
   stops.push(host.dispose)
   stops.push(initPlugin(windows.clientWindow.window))
@@ -28,7 +30,7 @@ function setup() {
 
 describe("template with the actual SDK and mock host", () => {
   it("handshakes, receives search and intent, and returns bidirectional RPC results", async () => {
-    const f = setup()
+    const f = setup([{ action: "transform", type: "text/*" }])
     expect(pluginState.value.connection).toBe("connecting")
     await setHostKeyword("too early")
     expect(f.host.state.keyword).toBe("")
@@ -37,6 +39,7 @@ describe("template with the actual SDK and mock host", () => {
     const { reverseData } = pluginDefinition.methodNames
     expect(ready.methods).toContain(reverseData)
     expect(pluginState.value.connection).toBe("connected")
+    expect(f.host.canSendIntent).toBe(true)
     f.host.search("搜索测试")
     f.host.intent("文本")
     await vi.waitFor(() => expect(pluginState.value.keyword).toBe("搜索测试"))
@@ -58,6 +61,28 @@ describe("template with the actual SDK and mock host", () => {
     expect(f.clientWindow.count).toBe(0)
     expect(f.frame.listeners.size).toBe(0)
   })
+  it.each([
+    { filters: undefined },
+    { filters: [] },
+    { filters: [{ action: "edit" }] },
+    { filters: [{ action: "transform", type: "image/*" }] },
+    { filters: [{ action: "transform", scheme: "file" }] }
+  ])(
+    "blocks unmatched Intent delivery but keeps RPC available for $filters",
+    async ({ filters }) => {
+      const f = setup(filters)
+      f.frame.load()
+      await f.host.peer.ready
+      f.host.intent("not allowed")
+      // The RPC reply follows the notification in the same SDK connection.
+      const result = await f.host.peer.call(pluginDefinition.methodNames.reverseData, {
+        text: "abc"
+      })
+      expect(result).toEqual({ reversed: "cba" })
+      expect(pluginState.value.lastIntent).toBeUndefined()
+      expect(f.host.canSendIntent).toBe(false)
+    }
+  )
   it("reports a rejected host action and closes all listeners on pagehide", async () => {
     const f = setup()
     f.frame.load()

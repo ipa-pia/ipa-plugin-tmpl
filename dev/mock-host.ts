@@ -11,17 +11,15 @@ document.querySelector("#frame")!.append(iframe)
 const status = document.querySelector<HTMLElement>("#status")!
 const result = document.querySelector<HTMLElement>("#result")!
 const keyword = document.querySelector<HTMLInputElement>("#keyword")!
-const buttons = ["search", "intent", "reverse"].map((id) =>
-  document.querySelector<HTMLButtonElement>(`#${id}`)!
-)
+const search = document.querySelector<HTMLButtonElement>("#search")!
+const intent = document.querySelector<HTMLButtonElement>("#intent")!
+const reverse = document.querySelector<HTMLButtonElement>("#reverse")!
 let host: ReturnType<typeof createMockHost>
 let generation = 0
 function load() {
   const current = ++generation
   host?.dispose()
-  buttons.forEach((button) => {
-    button.disabled = true
-  })
+  search.disabled = intent.disabled = reverse.disabled = true
   status.textContent = "正在连接插件…"
   result.textContent = ""
   // Bind before navigating; every reload creates a new host session.
@@ -30,9 +28,9 @@ function load() {
     .then(() => {
       if (generation !== current) return
       status.textContent = "已连接插件"
-      buttons.forEach((button) => {
-        button.disabled = false
-      })
+      search.disabled = reverse.disabled = false
+      intent.disabled = !host.canSendIntent
+      intent.title = host.canSendIntent ? "" : "当前插件未声明匹配的 Intent"
     })
     .catch((error: unknown) => {
       if (generation === current)
@@ -40,9 +38,9 @@ function load() {
     })
   iframe.src = `/index.html?mock-session=${current}`
 }
-buttons[0].onclick = () => host.search(keyword.value)
-buttons[1].onclick = () => host.intent(keyword.value)
-buttons[2].onclick = async () => {
+search.onclick = () => host.search(keyword.value)
+intent.onclick = () => host.intent(keyword.value)
+reverse.onclick = async () => {
   const current = generation
   try {
     const response = await host.peer.call(pluginDefinition.methodNames.reverseData, {

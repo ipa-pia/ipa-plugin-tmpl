@@ -39,6 +39,8 @@ pnpm dev:mock     # 显式 mock 模式，打开 /mock.html
 
 模拟宿主在导航 iframe 前调用真实 `createPluginHost`，插件仍调用真实 `createPluginClient`。页面可发送搜索/Intent、查看反转 RPC 返回并重载插件。插件也可写模拟搜索框。模拟数据只保存在当前页面内存；分离窗口明确返回不支持，不冒充 Tauri 成功。
 
+“发送 Intent”使用 `@ipa-schema/intent` 匹配清单中的 `intent_filters`。示例发送 `transform` 动作和 `text/plain` 文本。未声明匹配规则时，按钮禁用，模拟宿主也会阻止投递。搜索和 RPC 可独立使用。
+
 只有 `DEV && MODE === "mock"` 时客户端接受当前页面的精确 origin，默认仍使用 SDK 的 IPA origin 约束。生产只构建 `index.html`，拒绝 `--mode mock`，不包含模拟页面、适配器或额外权限。模拟宿主不是任意父页面获得宿主能力的后门。`dev/host.ts` 是测试适配器，不是 IPA 宿主实现。
 
 `pagehide`、重新初始化及 HMR 都取消通知处理器并 `dispose`；关闭后到达的 RPC 结果不会更新 UI。headless 由 IPA 以 `?headless=1` 加载，只暴露方法、不挂载 UI；不能据此索取可见窗口权限。
