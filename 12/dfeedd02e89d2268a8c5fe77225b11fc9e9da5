@@ -1,0 +1,27 @@
+dev/host.ts
+  s_71f01118408f89::t_ac4de6388f40ca 2-5,8-15,19,62,69
+dev/mock-host.ts
+  s_71f01118408f89::t_ac4de6388f40ca 14-16,22,31-33,41-43
+README.md
+  s_71f01118408f89::t_4c9111a11bc0da 42
+  s_71f01118408f89::t_4149f94c6e7e40 43
+src/__tests__/plugin.integration.test.ts
+  s_71f01118408f89::t_4a54bdc1ac2c2f 4,18,23-24,33,42,64-69
+  s_71f01118408f89::t_28c10d0b3b35e8 70-85
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "12dfeedd02e89d2268a8c5fe77225b11fc9e9da5",
+  "prompts": {},
+  "sessions": {
+    "s_71f01118408f89": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2b07f-ef64-7ba3-b98c-4c698abac7ce",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "xdewx <present150608@sina.com>"
+    }
+  }
+}
