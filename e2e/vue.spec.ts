@@ -1,8 +1,30 @@
 import { test, expect } from "@playwright/test"
 
-// See here how to get started:
-// https://playwright.dev/docs/intro
-test("visits the app root url", async ({ page }) => {
+test("standalone preview keeps host actions disabled", async ({ page }) => {
   await page.goto("/")
-  await expect(page.locator("div.greetings > h1")).toHaveText("You did it!")
+  await expect(page.getByRole("status")).toContainText("独立预览")
+  await expect(page.getByRole("button", { name: "更新宿主搜索框" })).toBeDisabled()
+})
+
+test("mock host handshakes, notifies, calls RPC and reloads", async ({ page }) => {
+  await page.goto("/mock.html")
+  await expect(page.locator("#status")).toHaveText("已连接插件")
+  const plugin = page.frameLocator('iframe[title="IPA 插件预览"]')
+  await page.locator("#keyword").fill("A😀中")
+  await page.getByRole("button", { name: "发送搜索", exact: true }).click()
+  await expect(plugin.getByText("A😀中", { exact: true })).toBeVisible()
+  await page.getByRole("button", { name: "发送 Intent", exact: true }).click()
+  await expect(plugin.locator("pre")).toContainText('"text": "A😀中"')
+  await page.getByRole("button", { name: "调用反转方法" }).click()
+  await expect(page.locator("#result")).toHaveText('{"reversed":"中😀A"}')
+  await plugin.getByPlaceholder("要写入宿主搜索框的内容").fill("plugin request")
+  await plugin.getByRole("button", { name: "更新宿主搜索框" }).click()
+  await expect(plugin.locator("output")).toContainText('"keyword":"plugin request"')
+  await plugin.getByRole("button", { name: "分离插件窗口" }).click()
+  await expect(plugin.getByRole("alert")).toContainText("Mock host cannot")
+  await page.getByRole("button", { name: "重载插件" }).click()
+  await expect(page.locator("#status")).toHaveText("已连接插件")
+  await expect(plugin.getByRole("status")).toHaveText("已连接 IPA")
+  await page.getByRole("button", { name: "调用反转方法" }).click()
+  await expect(page.locator("#result")).toHaveText('{"reversed":"中😀A"}')
 })

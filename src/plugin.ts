@@ -1,9 +1,8 @@
 import { ref } from "vue"
 import { createPluginClient, type PluginPeer } from "@ipa/plugin-sdk"
 import type { Intent } from "@ipa-schema/intent"
-
-/** 与 vite.config.ts 的 pluginName 一致。 */
-const PLUGIN_ID = "demo"
+import { pluginDefinition } from "../plugin.config"
+import { createPluginMethods } from "./plugin-methods"
 
 export const pluginState = ref({
   keyword: "",
@@ -14,28 +13,32 @@ export const pluginState = ref({
   error: ""
 })
 
-export const pluginMethods = {
-  ping: () => ({ pong: true, time: Date.now() }),
-  reverseData: (params?: Record<string, unknown>) => {
-    if (params?.text !== undefined && typeof params.text !== "string")
-      throw new Error("text 必须为字符串")
-    const text = typeof params?.text === "string" ? params.text : pluginState.value.keyword
-    return { reversed: [...text].reverse().join("") }
-  }
-}
+export const pluginMethods = createPluginMethods(() => pluginState.value.keyword)
 
 let peer: PluginPeer | undefined
 let stopPlugin: (() => void) | undefined
 
 /** Both visible and headless plugins expose the same methods. A standalone
  * browser preview keeps local UI usable without pretending to have a host. */
-export function initPlugin(): () => void {
+export function initPlugin(win: Window = window): () => void {
   stopPlugin?.()
-  if (window.parent === window) {
+  pluginState.value.keyword = ""
+  pluginState.value.lastIntent = undefined
+  pluginState.value.hostResult = ""
+  pluginState.value.error = ""
+  if (win.parent === win) {
     pluginState.value.connection = "standalone"
     return () => {}
   }
-  const connection = createPluginClient({ pluginId: PLUGIN_ID, methods: pluginMethods })
+  const connection = createPluginClient({
+    pluginId: pluginDefinition.id,
+    methods: pluginMethods,
+    window: win,
+    // An explicit development mode is the only opt-in to a local parent origin.
+    ...(import.meta.env.DEV && import.meta.env.MODE === "mock"
+      ? { hostOrigin: win.location.origin }
+      : {})
+  })
   peer = connection
   pluginState.value.connection = "connecting"
   pluginState.value.error = ""
@@ -64,21 +67,26 @@ export function initPlugin(): () => void {
         pluginState.value.error = "无法连接 IPA 宿主，请重新打开插件。"
       }
     })
-  const stop = () => {
+  const stop = (): void => {
     if (!active) return
     active = false
+    stopSession?.()
     stopSearch()
     stopIntent()
     connection.dispose()
-    window.removeEventListener("pagehide", stop)
+    win.removeEventListener("pagehide", stop)
     if (peer === connection) {
       peer = undefined
       pluginState.value.connection = "closed"
     }
     if (stopPlugin === stop) stopPlugin = undefined
   }
+  // LEOK-228 adds this optional SDK lifecycle member. Structural compatibility
+  // keeps the existing SDK usable without recreating its session protocol.
+  const lifecycle: PluginPeer & { onSessionEnd?: (cleanup: () => void) => () => void } = connection
+  const stopSession = lifecycle.onSessionEnd?.(stop)
   stopPlugin = stop
-  window.addEventListener("pagehide", stop)
+  win.addEventListener("pagehide", stop)
   return stop
 }
 

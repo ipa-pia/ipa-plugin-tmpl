@@ -1,18 +1,21 @@
 <script setup lang="ts">
 import { ref } from "vue"
 import { detachPluginWindow, pluginMethods, pluginState, setHostKeyword } from "@/plugin"
+import { pluginDefinition } from "../../../plugin.config"
 
 const hostKeyword = ref("来自插件的搜索")
 
 const onReverse = () => {
-  const result = pluginMethods.reverseData({ text: pluginState.value.keyword })
+  const result = pluginMethods[pluginDefinition.methodNames.reverseData]({
+    text: pluginState.value.keyword
+  })
   pluginState.value.methodResult = result.reversed
 }
 </script>
 
 <template>
   <main class="mx-auto w-4/5 py-4">
-    <n-card title="IPA 插件 demo" class="mb-3">
+    <n-card :title="`IPA 插件 ${pluginDefinition.meta.name}`" class="mb-3">
       <p class="mb-2">这是一个外部插件模板，跑在 <code>ipa-plugin://</code> iframe 中。</p>
       <p class="text-sm text-gray-500">通过共享 SDK 暴露方法、接收 Intent，并调用宿主能力。</p>
     </n-card>
@@ -59,7 +62,10 @@ const onReverse = () => {
     </n-card>
 
     <n-card title="方法暴露（JSON-RPC）" class="mb-3">
-      <p class="mb-2">宿主可调用 <code>ping</code>、<code>reverseData</code> 等方法。</p>
+      <p class="mb-2">
+        宿主可调用
+        <code>{{ Object.values(pluginDefinition.methodNames).join("、") }}</code> 等方法。
+      </p>
       <div class="flex flex-row items-center gap-2">
         <n-button size="small" type="primary" @click="onReverse">反转当前关键词</n-button>
         <span>{{ pluginState.methodResult || "（点按钮试试）" }}</span>

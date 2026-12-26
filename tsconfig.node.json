@@ -1,7 +1,17 @@
 {
-  "include": ["vite.config.*", "vitest.config.*", "cypress.config.*", "playwright.config.*"],
+  "include": [
+    "vite.config.*",
+    "vitest.config.*",
+    "vitest.sdk.config.ts",
+    "cypress.config.*",
+    "playwright.config.*",
+    "scripts/**/*.ts",
+    "plugin.config.ts"
+  ],
   "compilerOptions": {
     "strict": true,
+    "resolveJsonModule": true,
+    "allowImportingTsExtensions": true,
     "skipLibCheck": true,
     "module": "esnext",
     "moduleResolution": "bundler",

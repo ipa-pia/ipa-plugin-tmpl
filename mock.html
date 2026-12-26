@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>IPA 模拟宿主</title>
+    <style>
+      .plugin-preview {
+        border: 1px solid #ccc;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="mx-auto max-w-5xl p-4">
+      <h1>IPA 模拟宿主</h1>
+      <p>真实 SDK 连接，本地测试数据。窗口分离和原生能力需在 IPA 中验证。</p>
+      <p id="status" role="status">等待插件连接</p>
+      <label>搜索关键词 <input id="keyword" value="SDK 示例" /></label>
+      <button id="search" disabled>发送搜索</button>
+      <button id="intent" disabled>发送 Intent</button>
+      <button id="reverse" disabled>调用反转方法</button>
+      <button id="reload">重载插件</button>
+      <pre id="result" aria-live="polite"></pre>
+      <div id="frame"></div>
+    </main>
+    <script type="module" src="/dev/mock-host.ts"></script>
+  </body>
+</html>

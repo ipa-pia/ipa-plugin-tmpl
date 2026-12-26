@@ -18,3 +18,9 @@ component.d.ts
 pnpm-lock.yaml
 package-lock.json
 yarn.lock
+
+.validation/
+.superpowers/
+.multica/
+# Runtime-managed instruction file is not task source.
+AGENTS.md

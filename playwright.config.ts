@@ -103,9 +103,9 @@ const config: PlaywrightTestConfig = {
      * Use the preview server on CI for more realistic testing.
     Playwright will re-use the local server if there is already a dev-server running.
      */
-    command: process.env.CI ? "vite preview --port 5173" : "vite dev",
+    command: "vite --mode mock --host 127.0.0.1 --port 5173 --strictPort",
     port: 5173,
-    reuseExistingServer: !process.env.CI
+    reuseExistingServer: false
   }
 }
 

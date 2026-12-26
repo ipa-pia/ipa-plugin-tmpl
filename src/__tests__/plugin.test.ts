@@ -1,3 +1,4 @@
+import { pluginDefinition } from "../../plugin.config"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { createPluginClient } from "@ipa/plugin-sdk"
 import { detachPluginWindow, initPlugin, pluginState, setHostKeyword } from "../plugin"
@@ -52,7 +53,7 @@ afterEach(() => {
 function connected(c: ReturnType<typeof connection>) {
   c.ready.resolve({
     protocol: 1,
-    pluginId: "demo",
+    pluginId: pluginDefinition.id,
     instanceId: "session",
     documentId: "document",
     methods: []
@@ -82,7 +83,7 @@ describe("template SDK lifecycle", () => {
     expect(pluginState.value.hostResult).toContain("updated")
     await detachPluginWindow()
     expect(c.call).toHaveBeenCalledWith("window.detach", {})
-    expect(sdk.mock.calls[0][0].methods).toHaveProperty("ping")
+    expect(sdk.mock.calls[0][0].methods).toHaveProperty([pluginDefinition.methodNames.ping])
     stop()
     stop()
     expect(c.dispose).toHaveBeenCalledOnce()
