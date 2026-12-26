@@ -1,0 +1,73 @@
+dev/host.ts
+  s_4592c0311386e4::t_48f3531e0a523e 1-62
+dev/mock-host.ts
+  s_c69dd203bb4549::t_9b5230c5548576 1-63
+docs/sdk-integration.md
+  s_4592c0311386e4::t_2144a342eced68 1-17
+mock.html
+  s_4592c0311386e4::t_87d0303dff52a2 1-28
+package.json
+  s_775ba471437396::t_4e3fdebb26b353 10,12
+scripts/__tests__/plugin-build.test.ts
+  s_4592c0311386e4::t_f779f84ab61992 1-163
+scripts/plugin-build.ts
+  s_c69dd203bb4549::t_c85617badef54f 1-186
+src/__tests__/windows.ts
+  s_4592c0311386e4::t_c4c7c092394e4c 1-66
+src/views/home/index.vue
+  s_4592c0311386e4::t_8dfc14e3765c4d 4,9-11,18,65-68
+tsconfig.node.json
+  s_4592c0311386e4::t_3ab4454d6bf228 2-9,12-13
+vite.config.ts
+  s_4592c0311386e4::t_a6fbf499fbe6c0 13-16,18,20-76
+vitest.config.ts
+  s_4592c0311386e4::t_a6311a1b113e09 7,11
+.gitignore
+  s_4592c0311386e4::t_e9a7b10c518fa2 37-40
+README.md
+  s_4592c0311386e4::t_78b0a7343b32c9 1-15,18-50,53-55,57,59,61
+e2e/vue.spec.ts
+  s_4592c0311386e4::t_f87e91fa7a61d9 3,5-29
+playwright.config.ts
+  s_4592c0311386e4::t_007ec22b8a76c2 106,108
+src/__tests__/plugin.integration.test.ts
+  s_4592c0311386e4::t_ce441b5b4f8781 1-146
+src/plugin-methods.ts
+  s_4592c0311386e4::t_a8e6dc4b6179da 1-20
+src/plugin.ts
+  s_4592c0311386e4::t_a2b0e494242d12 4-5,16,23,25-29,33-41,76,84
+tsconfig.app.json
+  s_4592c0311386e4::t_ed6c76471f2270 2-10
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "5b0347aa3270c7fd92a8323c4fa7c4ef7db4cb86",
+  "prompts": {},
+  "sessions": {
+    "s_4592c0311386e4": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "01a1ac22-1ad6-7b43-82b8-31307b876518",
+        "model": "unknown"
+      },
+      "human_author": "xdewx <present150608@sina.com>"
+    },
+    "s_775ba471437396": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1ac22-1ad6-7b43-82b8-31307b876518",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "xdewx <present150608@sina.com>"
+    },
+    "s_c69dd203bb4549": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2afba-4bae-72c1-bddf-ce9bb7e10a5d",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "xdewx <present150608@sina.com>"
+    }
+  }
+}

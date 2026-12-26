@@ -1,0 +1,19 @@
+src/assets/base.css
+  s_685a9bebcd47e6::t_194635d2547f0d 54
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.23",
+  "base_commit_sha": "6eb9545800162b0f1fa810f2f4333b9c800a12e8",
+  "prompts": {},
+  "sessions": {
+    "s_685a9bebcd47e6": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_feac1558effetoMwgZV9czndyU",
+        "model": "mimo-v2.5-pro"
+      },
+      "human_author": "xdewx <present150608@sina.com>"
+    }
+  }
+}
