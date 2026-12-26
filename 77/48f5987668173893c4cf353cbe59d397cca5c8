@@ -1,0 +1,26 @@
+README.md
+  s_71f01118408f89::t_4c9111a11bc0da 27
+scripts/__tests__/plugin-build.test.ts
+  s_71f01118408f89::t_a903637108c11f 29,34-41
+  s_71f01118408f89::t_7b2feff8142509 30-31,33,42-43,45-46
+  s_71f01118408f89::t_4c9111a11bc0da 32
+  s_71f01118408f89::t_3f85616e21c897 44,52
+plugin.config.ts
+  s_71f01118408f89::t_8fed749bc8e052 24-37,39,41-43,45
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "7748f5987668173893c4cf353cbe59d397cca5c8",
+  "prompts": {},
+  "sessions": {
+    "s_71f01118408f89": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2b07f-ef64-7ba3-b98c-4c698abac7ce",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "xdewx <present150608@sina.com>"
+    }
+  }
+}
