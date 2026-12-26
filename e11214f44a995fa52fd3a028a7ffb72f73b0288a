@@ -1,0 +1,35 @@
+README.md
+  s_775ba471437396::t_09df08b365bb8a 29-30
+examples/capabilities.test.ts
+  s_775ba471437396::t_0cb8b135b575e3 10,139,148-150
+index.html
+  s_775ba471437396::t_26c1c445eeb195 2,7
+scripts/__tests__/plugin-build.test.ts
+  s_775ba471437396::t_07051906e34ced 38-41
+scripts/__tests__/plugin-title.test.ts
+  s_775ba471437396::t_7a3eec2187316f 1-14
+scripts/plugin-build.ts
+  s_775ba471437396::t_9eaedd54e56252 7-12
+src/__tests__/plugin.integration.test.ts
+  s_775ba471437396::t_f6640fb82b772f 1,37-38,48-49,54,101,124
+src/__tests__/plugin.test.ts
+  s_775ba471437396::t_ade6cc398bd239 1,56,86
+vite.config.ts
+  s_775ba471437396::t_06d290be2a162e 16,29-32
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "e11214f44a995fa52fd3a028a7ffb72f73b0288a",
+  "prompts": {},
+  "sessions": {
+    "s_775ba471437396": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1ac22-1ad6-7b43-82b8-31307b876518",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "xdewx <present150608@sina.com>"
+    }
+  }
+}

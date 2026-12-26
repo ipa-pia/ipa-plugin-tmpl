@@ -1,0 +1,32 @@
+src/plugin.ts
+  s_3912acce517247::t_4e3ef64c87e4db 1-2,4,10-13,19-21,26-27,29-42,44-50,55,66-81,83-102
+  s_3912acce517247::t_260b88efdfff97 51-52,56-65
+src/main.ts
+  s_3912acce517247::t_948789c22595e1 12-13
+README.md
+  s_3912acce517247::t_260b88efdfff97 7-14,49,52-63,66
+components.d.ts
+  s_3912acce517247::t_0f915c3d308abf 18
+src/__tests__/plugin.test.ts
+  s_3912acce517247::t_260b88efdfff97 11-59,71,90,104
+  s_3912acce517247::t_34432a42bdfd7f 1-10,60-70,72-89,91-103,105
+src/views/home/index.vue
+  s_3912acce517247::t_7d036c1cbd75d1 2-5,18-21,32-34,39-40,45-48,52
+  s_3912acce517247::t_260b88efdfff97 17,22-30,35-38,41-44,49-51
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "8952695b5f517d79839f3cd48e39c61fcaa7913b",
+  "prompts": {},
+  "sessions": {
+    "s_3912acce517247": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a194fb-b9e1-77b3-a5e8-cd84464f6b77",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "xdewx <present150608@sina.com>"
+    }
+  }
+}

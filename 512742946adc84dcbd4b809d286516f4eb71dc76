@@ -1,0 +1,33 @@
+src/views/home/index.vue
+  s_685a9bebcd47e6::t_f292a35f7e281e 2-7,11-34
+  s_685a9bebcd47e6::t_fa94d55ce5e173 35-38
+src/App.vue
+  s_685a9bebcd47e6::t_45fbafcaf363dd 2,6
+src/types/search.ts
+  s_685a9bebcd47e6::t_6bbfbbca94971f 1-11,21-26,31,35,37-38
+src/plugin.ts
+  s_685a9bebcd47e6::t_8aa22612e7c0b6 1-50
+public/meta.json
+  s_685a9bebcd47e6::t_34e1482d0fa1d6 3,14,16-22
+src/main.ts
+  s_685a9bebcd47e6::t_eb0e368ac0d761 5,11
+  s_685a9bebcd47e6::t_9872a604d40503 12
+components.d.ts
+  s_685a9bebcd47e6::t_9f453fc3de8a99 17
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.23",
+  "base_commit_sha": "512742946adc84dcbd4b809d286516f4eb71dc76",
+  "prompts": {},
+  "sessions": {
+    "s_685a9bebcd47e6": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_feac1558effetoMwgZV9czndyU",
+        "model": "mimo-v2.5-pro"
+      },
+      "human_author": "xdewx <present150608@sina.com>"
+    }
+  }
+}
