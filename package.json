@@ -7,7 +7,9 @@
     ".": "./expose.ts"
   },
   "scripts": {
+    "configure": "node scripts/configure.ts",
     "dev": "vite",
+    "dev:mock": "vite --mode mock --open /mock.html",
     "build": "pnpm --filter @ipa/plugin-sdk run build && run-p type-check build-only",
     "preview": "vite preview",
     "test:unit": "vitest",
