@@ -1,3 +1,4 @@
+import { pluginDefinition } from "../../plugin.config"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { createPluginClient, createPluginHost } from "@ipa/plugin-sdk"
 import { initPlugin, pluginState, setHostKeyword } from "../plugin"
@@ -33,7 +34,8 @@ describe("template with the actual SDK and mock host", () => {
     expect(f.host.state.keyword).toBe("")
     f.frame.load()
     const ready = await f.host.peer.ready
-    expect(ready.methods).toContain("reverseData")
+    const { reverseData } = pluginDefinition.methodNames
+    expect(ready.methods).toContain(reverseData)
     expect(pluginState.value.connection).toBe("connected")
     f.host.search("搜索测试")
     f.host.intent("文本")
@@ -43,13 +45,13 @@ describe("template with the actual SDK and mock host", () => {
       type: "text/plain",
       extras: { text: "文本" }
     })
-    expect(await f.host.peer.call("reverseData")).toEqual({ reversed: "试测索搜" })
-    expect(await f.host.peer.call("reverseData", { text: "A😀中" })).toEqual({ reversed: "中😀A" })
+    expect(await f.host.peer.call(reverseData)).toEqual({ reversed: "试测索搜" })
+    expect(await f.host.peer.call(reverseData, { text: "A😀中" })).toEqual({ reversed: "中😀A" })
     await setHostKeyword("updated")
     expect(f.host.state.keyword).toBe("updated")
     expect(pluginState.value.hostResult).toBe('{"keyword":"updated"}')
     await expect(f.host.peer.call("missing")).rejects.toMatchObject({ code: -32601 })
-    await expect(f.host.peer.call("reverseData", { text: 4 })).rejects.toThrow("text")
+    await expect(f.host.peer.call(reverseData, { text: 4 })).rejects.toThrow("text")
     f.host.dispose()
     stops.pop()?.()
     expect(f.hostWindow.count).toBe(0)
@@ -96,7 +98,7 @@ describe("template with the actual SDK and mock host", () => {
       other.clientWindow.origin
     )
     const client = createPluginClient({
-      pluginId: "demo",
+      pluginId: pluginDefinition.id,
       methods: {},
       window: other.clientWindow.window
     })
@@ -119,7 +121,7 @@ describe("template with the actual SDK and mock host", () => {
     const host = createPluginHost({
       iframe: f.frame.iframe,
       window: f.hostWindow.window,
-      pluginId: "demo",
+      pluginId: pluginDefinition.id,
       origin: f.clientWindow.origin,
       hostMethods: {
         "search.setKeyword": () => {

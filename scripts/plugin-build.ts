@@ -4,6 +4,12 @@ import { tmpdir } from "node:os"
 import { join, resolve } from "node:path"
 import type { Plugin } from "vite"
 
+export function renderPluginTitle(html: string, name: string) {
+  return html.replace("__IPA_PLUGIN_TITLE__", () =>
+    name.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;")
+  )
+}
+
 function record(value: unknown, label: string): Record<string, unknown> {
   if (!value || typeof value !== "object" || Array.isArray(value))
     throw new Error(`${label}: expected object`)

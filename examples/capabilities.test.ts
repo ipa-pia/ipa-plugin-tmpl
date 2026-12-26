@@ -7,6 +7,7 @@ import {
 } from "@ipa/plugin-sdk"
 import { ResponseError } from "@ipa-schema/intent"
 import { startCapabilityExample } from "./capabilities"
+import { pluginDefinition } from "../plugin.config"
 import { methods, manifest } from "./manifest"
 import { testWindows } from "../src/__tests__/windows"
 
@@ -135,7 +136,7 @@ describe("LEOK-228 SDK consumer examples", () => {
     stops.push(example.dispose)
     await example.ready
     expect(contexts[0]).toMatchObject({
-      pluginId: "demo",
+      pluginId: manifest.id,
       window: { kind: "main" },
       appearance: { theme: "dark" }
     })
@@ -144,7 +145,9 @@ describe("LEOK-228 SDK consumer examples", () => {
     expect(f.shortcuts.has("example.reverse")).toBe(true)
     await example.setKeyword("from plugin")
     expect(searches).toEqual(["initial", "from plugin"])
-    expect(await f.host.call("reverseData", { text: "A😀中" })).toEqual({ reversed: "中😀A" })
+    expect(await f.host.call(pluginDefinition.methodNames.reverseData, { text: "A😀中" })).toEqual({
+      reversed: "中😀A"
+    })
     f.dispatch("search.changed", { keyword: "event" })
     f.host.notify("shortcuts.activated", { id: "example.reverse" })
     f.host.notify("shortcuts.activated", { id: "foreign" })

@@ -35,8 +35,10 @@ describe("plugin declaration validation", () => {
       }
     }
     expect(createPluginManifest(value)).toMatchObject({
-      id: "demo",
-      actions: [{ icon: "ipa-plugin://localhost/demo/icons/reverse.svg", method: "reverseData" }]
+      id: value.id,
+      actions: [
+        { ...value.meta.actions[0], icon: `ipa-plugin://localhost/${value.id}/icons/reverse.svg` }
+      ]
     })
   })
   it("accepts legacy event actions without a method and validates explicitly supplied methods", () => {

@@ -26,7 +26,8 @@ frontend/
 - 构建校验必填字段、插件 ID/包名/版本、声明与实际方法表、动作方法、重复动作 ID/方法名/Intent filters，以及资源路径。
 - ID 可以包含现有兼容的点、下划线及连字符，禁止路径分隔符、URL 参数及编码穿越，并拒绝短横开头，避免压缩工具参数歧义。动作图标在配置中使用包内相对路径，`createPluginManifest()` 生成宿主可加载的插件协议 URL；空字符串表示不指定图标，打包时检查目标文件确实存在。
 - **RPC-only 合法**：删除 `intent_filters` 或设为空数组即可。动作若提供 `method`，必须是实际暴露的非空方法名；省略时兼容 IPA 按按钮 ID 投递传统事件的行为，显式空字符串或非字符串仍拒绝。没有 filters 不代表插件获得定向 Intent 能力。安装/启用和路由资格由 IPA 宿主判断。
-- 方法名通过 `pluginDefinition.methodNames` 引用，Vite 的 `/demo/` 资源前缀、输出目录及生成元数据 ID 均来自配置。资源在 IPA 中解析为 `ipa-plugin://localhost/demo/...`。
+- 页面标题和卡片读取 `meta.name`，资源前缀、输出目录、ZIP 文件名与清单 ID 读取 `id`。例如 ID 为 `demo` 时，资源在 IPA 中解析为 `ipa-plugin://localhost/demo/...`。
+- 修改对外 RPC 名称时保留 `methodNames` 的键，修改对应的值。例如将 `reverseData` 的值改成 `"kit.reverse"`，模板、模拟宿主和测试会使用新名称。已有插件的外部调用方仍需同步更新。
 
 ## 本地开发与模拟宿主
 

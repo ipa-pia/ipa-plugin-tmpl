@@ -13,7 +13,7 @@ import topLevelAwait from "vite-plugin-top-level-await"
 import tailwindcss from "@tailwindcss/vite"
 import { createPluginManifest, pluginDefinition } from "./plugin.config"
 import { pluginMethods } from "./src/plugin-methods"
-import { pluginBuild, validatePluginDefinition } from "./scripts/plugin-build"
+import { pluginBuild, renderPluginTitle, validatePluginDefinition } from "./scripts/plugin-build"
 import packageInfo from "./package.json"
 
 const pluginName = pluginDefinition.id
@@ -26,6 +26,10 @@ export default defineConfig(({ command, mode }) => {
       outDir: `./dist/${pluginName}`
     },
     plugins: [
+      {
+        name: "ipa-plugin-title",
+        transformIndexHtml: (html) => renderPluginTitle(html, pluginDefinition.meta.name)
+      },
       pluginBuild(
         pluginDefinition,
         () => validatePluginDefinition(pluginDefinition, packageInfo, Object.keys(pluginMethods)),
