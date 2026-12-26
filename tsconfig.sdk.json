@@ -1,0 +1,10 @@
+{
+  "extends": "./tsconfig.app.json",
+  "include": ["env.d.ts", "plugin.config.ts", "src/plugin-methods.ts", "examples/**/*.ts"],
+  "exclude": [],
+  "compilerOptions": {
+    "composite": false,
+    "types": ["node"],
+    "lib": ["ESNext", "DOM"]
+  }
+}

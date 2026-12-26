@@ -1,6 +1,6 @@
 import { createMockHost } from "./host"
 import { pluginDefinition } from "../plugin.config"
-import "../src/assets/tailwind.css"
+import "./mock.css"
 
 if (!import.meta.env.DEV || import.meta.env.MODE !== "mock")
   throw new Error("Run pnpm dev:mock to use the mock host")

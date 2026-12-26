@@ -20,3 +20,15 @@ export const pluginDefinition = {
     actions: [{ icon: "", name: "反转", id: "reverse", method: methodNames.reverseData }]
   }
 }
+
+/** IPA renders action.icon in its own document, so package paths need a plugin URL. */
+export function createPluginManifest(definition = pluginDefinition) {
+  return {
+    ...definition.meta,
+    id: definition.id,
+    actions: definition.meta.actions.map((action) => ({
+      ...action,
+      icon: action.icon ? `ipa-plugin://localhost/${definition.id}/${action.icon}` : ""
+    }))
+  }
+}

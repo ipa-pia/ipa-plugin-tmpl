@@ -67,9 +67,10 @@ export function initPlugin(win: Window = window): () => void {
         pluginState.value.error = "无法连接 IPA 宿主，请重新打开插件。"
       }
     })
-  const stop = () => {
+  const stop = (): void => {
     if (!active) return
     active = false
+    stopSession?.()
     stopSearch()
     stopIntent()
     connection.dispose()
@@ -80,6 +81,10 @@ export function initPlugin(win: Window = window): () => void {
     }
     if (stopPlugin === stop) stopPlugin = undefined
   }
+  // LEOK-228 adds this optional SDK lifecycle member. Structural compatibility
+  // keeps the existing SDK usable without recreating its session protocol.
+  const lifecycle: PluginPeer & { onSessionEnd?: (cleanup: () => void) => () => void } = connection
+  const stopSession = lifecycle.onSessionEnd?.(stop)
   stopPlugin = stop
   win.addEventListener("pagehide", stop)
   return stop

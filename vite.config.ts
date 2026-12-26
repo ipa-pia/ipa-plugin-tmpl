@@ -1,4 +1,5 @@
 import { fileURLToPath, URL } from "node:url"
+import { resolve } from "node:path"
 
 import { defineConfig } from "vite"
 import vue from "@vitejs/plugin-vue"
@@ -10,7 +11,7 @@ import { NaiveUiResolver } from "unplugin-vue-components/resolvers"
 import IconsResolver from "unplugin-icons/resolver"
 import topLevelAwait from "vite-plugin-top-level-await"
 import tailwindcss from "@tailwindcss/vite"
-import { pluginDefinition } from "./plugin.config"
+import { createPluginManifest, pluginDefinition } from "./plugin.config"
 import { pluginMethods } from "./src/plugin-methods"
 import { pluginBuild, validatePluginDefinition } from "./scripts/plugin-build"
 import packageInfo from "./package.json"
@@ -25,8 +26,10 @@ export default defineConfig(({ command, mode }) => {
       outDir: `./dist/${pluginName}`
     },
     plugins: [
-      pluginBuild(pluginDefinition, () =>
-        validatePluginDefinition(pluginDefinition, packageInfo, Object.keys(pluginMethods))
+      pluginBuild(
+        pluginDefinition,
+        () => validatePluginDefinition(pluginDefinition, packageInfo, Object.keys(pluginMethods)),
+        createPluginManifest
       ),
       tailwindcss(),
       vue(),
@@ -72,7 +75,10 @@ export default defineConfig(({ command, mode }) => {
     ],
     resolve: {
       alias: {
-        "@": fileURLToPath(new URL("./src", import.meta.url))
+        "@": fileURLToPath(new URL("./src", import.meta.url)),
+        ...(process.env.IPA_SDK_PACKAGE
+          ? { "@ipa/plugin-sdk": resolve(process.env.IPA_SDK_PACKAGE, "dist/esm/index.js") }
+          : {})
       }
     }
   }

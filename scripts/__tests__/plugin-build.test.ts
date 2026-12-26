@@ -5,6 +5,7 @@ import { join } from "node:path"
 import { execFileSync } from "node:child_process"
 import { afterEach, describe, expect, it } from "vitest"
 import { packagePlugin, validatePluginDefinition } from "../plugin-build"
+import { createPluginManifest, pluginDefinition } from "../../plugin.config"
 
 const definition = () => ({
   id: "demo",
@@ -25,6 +26,33 @@ const roots: string[] = []
 afterEach(() => roots.splice(0).forEach((path) => rmSync(path, { recursive: true, force: true })))
 
 describe("plugin declaration validation", () => {
+  it("resolves package action icons to the plugin protocol for the host UI", () => {
+    const value = {
+      ...pluginDefinition,
+      meta: {
+        ...pluginDefinition.meta,
+        actions: [{ ...pluginDefinition.meta.actions[0], icon: "icons/reverse.svg" }]
+      }
+    }
+    expect(createPluginManifest(value)).toMatchObject({
+      id: "demo",
+      actions: [{ icon: "ipa-plugin://localhost/demo/icons/reverse.svg", method: "reverseData" }]
+    })
+  })
+  it("accepts legacy event actions without a method and validates explicitly supplied methods", () => {
+    const legacy = { id: "legacy", name: "传统事件", icon: "" }
+    expect(() =>
+      validate({ ...definition(), meta: { ...definition().meta, actions: [legacy] } })
+    ).not.toThrow()
+    for (const method of ["", " ", null, undefined, 42]) {
+      expect(() =>
+        validate({
+          ...definition(),
+          meta: { ...definition().meta, actions: [{ ...legacy, method }] }
+        })
+      ).toThrow("method")
+    }
+  })
   it("accepts RPC-only plugins and existing IDs containing dots/underscores", () => {
     expect(() => validate(definition())).not.toThrow()
     const value = definition()
@@ -143,6 +171,22 @@ describe("IPA install archive", () => {
       '<script type="module" src="/other/assets/app.js"></script>'
     )
     expect(() => packagePlugin(root, "demo")).toThrow("URL")
+  })
+  it("checks packaged action icon URLs against this plugin's extracted assets", () => {
+    const root = fixture()
+    const meta = {
+      ...definition().meta,
+      id: "demo",
+      actions: [
+        { ...definition().meta.actions[0], icon: "ipa-plugin://localhost/demo/assets/action.svg" }
+      ]
+    }
+    writeFileSync(join(root, "demo/meta.json"), JSON.stringify(meta))
+    writeFileSync(join(root, "demo/assets/action.svg"), "<svg/>")
+    expect(() => packagePlugin(root, "demo")).not.toThrow()
+    meta.actions[0].icon = "ipa-plugin://localhost/other/assets/action.svg"
+    writeFileSync(join(root, "demo/meta.json"), JSON.stringify(meta))
+    expect(() => packagePlugin(root, "demo")).toThrow("path")
   })
   it.each(["index.html", "meta.json", "favicon.ico", "assets/app.js"])(
     "fails for missing %s",

@@ -59,8 +59,12 @@ export function validatePluginDefinition(
   for (const action of actions) {
     required(action.id, "action.id")
     required(action.name, "action.name")
-    required(action.method, "action.method")
-    if (!methods.includes(action.method)) throw new Error(`unknown action method: ${action.method}`)
+    // IPA retains event actions keyed by id when method is omitted.
+    if (Object.hasOwn(action, "method")) {
+      required(action.method, "action.method")
+      if (!methods.includes(action.method))
+        throw new Error(`unknown action method: ${action.method}`)
+    }
     if (typeof action.icon !== "string") throw new Error("action.icon: expected string")
     if (action.icon) assetPath(action.icon)
   }
@@ -126,8 +130,12 @@ export function packagePlugin(dist: string, pluginId: string): string {
   for (const action of array(meta.actions ?? [], "actions")) {
     const icon = record(action, "action").icon
     if (icon) {
-      assetPath(icon)
-      if (!entries.includes(String(icon))) throw new Error(`missing action icon: ${icon}`)
+      const base = `ipa-plugin://localhost/${pluginId}/`
+      if (typeof icon !== "string" || !icon.startsWith(base))
+        throw new Error("action icon path is outside this plugin")
+      const path = icon.slice(base.length)
+      assetPath(path)
+      if (!entries.includes(path)) throw new Error(`missing action icon: ${icon}`)
     }
   }
   const archive = join(output, `${pluginId}.zip`)
@@ -154,7 +162,8 @@ export function packagePlugin(dist: string, pluginId: string): string {
 
 export function pluginBuild(
   definition: { id: string; meta: object },
-  validate: () => void
+  validate: () => void,
+  manifest: () => object
 ): Plugin {
   let dist = ""
   let failed = false
@@ -173,7 +182,7 @@ export function pluginBuild(
       this.emitFile({
         type: "asset",
         fileName: "meta.json",
-        source: JSON.stringify({ ...definition.meta, id: definition.id }, null, 2) + "\n"
+        source: JSON.stringify(manifest(), null, 2) + "\n"
       })
     },
     buildEnd(error) {

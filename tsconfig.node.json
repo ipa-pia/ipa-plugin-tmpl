@@ -2,6 +2,7 @@
   "include": [
     "vite.config.*",
     "vitest.config.*",
+    "vitest.sdk.config.ts",
     "cypress.config.*",
     "playwright.config.*",
     "scripts/**/*.ts",
